@@ -16,6 +16,12 @@ export function Navbar() {
           >
             Dashboard
           </Link>
+          <Link
+            href="/design-system"
+            className="transition-colors hover:text-foreground"
+          >
+            Design System
+          </Link>
         </nav>
       </div>
     </header>

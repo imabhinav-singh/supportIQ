@@ -2,79 +2,119 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Design tokens for the enterprise SaaS design system.
+  Dark mode is the default look (see app/layout.tsx, <html class="dark">).
+  The `.light` block below is provided for a future theme toggle.
+*/
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* ---- Dark theme (default) ---- */
+    --background: 224 24% 6%;
+    --foreground: 210 20% 96%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 224 22% 8%;
+    --card-foreground: 210 20% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 224 22% 8%;
+    --popover-foreground: 210 20% 96%;
 
-    --primary: 222.2 47.4% 11.2%;
+    /* Primary: blue #3B82F6 */
+    --primary: 217 91% 60%;
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --chart-1: 221.2 83.2% 53.3%;
-    --chart-2: 212 95% 68%;
-    --chart-3: 216 92% 60%;
-    --chart-4: 210 98% 78%;
-    --chart-5: 212 97% 87%;
-
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
+    /* Accent: purple */
+    --accent: 262 83% 66%;
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 62.8% 30.6%;
+    --secondary: 222 20% 14%;
+    --secondary-foreground: 210 20% 90%;
+
+    --muted: 222 18% 13%;
+    --muted-foreground: 217 12% 62%;
+
+    --destructive: 0 72% 58%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --success: 142 71% 45%;
+    --success-foreground: 210 40% 98%;
 
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 224 24% 8%;
+
+    --border: 222 18% 16%;
+    --input: 222 18% 16%;
+    --ring: 217 91% 60%;
+
+    --chart-1: 217 91% 60%;
+    --chart-2: 262 83% 66%;
+    --chart-3: 189 94% 55%;
+    --chart-4: 142 71% 45%;
+    --chart-5: 38 92% 55%;
+
+    /* Sidebar surface sits one step darker than card for depth. */
+    --sidebar-background: 224 26% 5%;
+    --sidebar-foreground: 210 20% 88%;
+    --sidebar-border: 222 18% 14%;
+    --sidebar-accent: 222 20% 12%;
+    --sidebar-accent-foreground: 210 20% 96%;
+    --sidebar-ring: 217 91% 60%;
+
+    /* Generous rounding for a soft, modern feel. */
+    --radius: 0.75rem;
+
+    --shadow-color: 224 30% 2%;
+  }
+
+  .light {
+    --background: 0 0% 100%;
+    --foreground: 224 24% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 224 24% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 24% 8%;
+
+    --primary: 217 91% 52%;
+    --primary-foreground: 210 40% 98%;
+
+    --accent: 262 83% 58%;
+    --accent-foreground: 210 40% 98%;
+
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 224 24% 12%;
+
+    --muted: 220 20% 96%;
+    --muted-foreground: 220 10% 45%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+
+    --success: 142 71% 38%;
+    --success-foreground: 210 40% 98%;
+
+    --warning: 38 92% 48%;
+    --warning-foreground: 224 24% 8%;
+
+    --border: 220 16% 89%;
+    --input: 220 16% 89%;
+    --ring: 217 91% 52%;
+
+    --chart-1: 217 91% 52%;
+    --chart-2: 262 83% 58%;
+    --chart-3: 189 85% 42%;
+    --chart-4: 142 71% 38%;
+    --chart-5: 38 92% 48%;
+
+    --sidebar-background: 220 24% 98%;
+    --sidebar-foreground: 224 24% 16%;
+    --sidebar-border: 220 16% 89%;
+    --sidebar-accent: 220 20% 94%;
+    --sidebar-accent-foreground: 224 24% 12%;
+    --sidebar-ring: 217 91% 52%;
+
+    --shadow-color: 220 20% 80%;
   }
 }
 
@@ -82,7 +122,44 @@
   * {
     @apply border-border;
   }
+
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-medium tracking-tight;
+  }
+}
+
+@layer utilities {
+  /* Soft, layered shadows instead of harsh drop-shadows — used on cards,
+     dropdowns, dialogs. Kept subtle since the surfaces are already dark. */
+  .shadow-soft {
+    box-shadow:
+      0 1px 2px hsl(var(--shadow-color) / 0.4),
+      0 8px 24px -8px hsl(var(--shadow-color) / 0.5);
+  }
+
+  .shadow-soft-lg {
+    box-shadow:
+      0 2px 4px hsl(var(--shadow-color) / 0.4),
+      0 16px 40px -12px hsl(var(--shadow-color) / 0.6);
+  }
+
+  /* A restrained gradient reserved for hero/callout surfaces only. */
+  .bg-brand-gradient {
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--primary) / 0.16),
+      hsl(var(--accent) / 0.12)
+    );
   }
 }

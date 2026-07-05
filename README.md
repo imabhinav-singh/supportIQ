@@ -15,6 +15,50 @@ the way a SaaS startup would organize a real product codebase.
 - **Framer Motion** for animation
 - **ESLint 9** (flat config) + **Prettier** (with Tailwind class sorting)
 
+## Design system
+
+Dark mode is the default theme (`<html class="dark">` in `app/layout.tsx`).
+A `.light` token block already exists in `styles/globals.css` for when a
+theme toggle is added later.
+
+- **Primary** — blue (`#3B82F6` / `hsl(217 91% 60%)`)
+- **Accent** — purple (`hsl(262 83% 66%)`)
+- **Radius** — `--radius: 0.75rem`, generous rounding across buttons, cards,
+  inputs, dialogs, and dropdowns
+- **Shadows** — soft, layered `shadow-soft` / `shadow-soft-lg` utilities
+  (see `styles/globals.css`) instead of harsh drop shadows
+- **Gradients** — a single restrained `bg-brand-gradient` utility, reserved
+  for hero/callout surfaces only
+- **Typography** — Inter Variable (self-hosted via `@fontsource-variable/inter`,
+  no external font CDN at build or runtime), tight tracking on headings —
+  aiming for the same restrained, high-contrast feel as Linear, Vercel, and
+  Stripe's product UI
+
+Visit `/design-system` after `npm run dev` for a live gallery of every
+component below.
+
+### Component library (`components/ui`)
+
+| Component      | Notes                                                             |
+| --------------- | ------------------------------------------------------------------ |
+| `button.tsx`    | `default`, `accent`, `secondary`, `outline`, `ghost`, `link`, `destructive` variants |
+| `card.tsx`      | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` |
+| `table.tsx`     | `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell` |
+| `input.tsx`     | Styled native input                                                |
+| `label.tsx`     | Radix Label primitive                                              |
+| `badge.tsx`     | `default`, `accent`, `secondary`, `success`, `warning`, `destructive`, `outline` |
+| `alert.tsx`     | `Alert`, `AlertTitle`, `AlertDescription` — `info`/`success`/`warning`/`destructive` variants |
+| `dropdown-menu.tsx` | Full Radix DropdownMenu wrapper (items, checkboxes, radio groups, submenus) |
+| `dialog.tsx`    | Headless Radix Dialog primitives — use for custom overlay layouts  |
+| `modal.tsx`     | Opinionated `Modal` composed on top of `Dialog` for confirm/action flows |
+| `sidebar.tsx`   | `SidebarProvider`, `Sidebar`, `SidebarHeader/Content/Footer`, `SidebarNavItem`, collapsible |
+| `form.tsx`      | shadcn Form bindings for React Hook Form                           |
+| `skeleton.tsx`  | Loading placeholder                                                |
+
+`Dialog` vs `Modal`: `Dialog` is the headless primitive (compose it however
+you need); `Modal` is a ready-made wrapper for the common "confirm this
+action" or "show a form in an overlay" case.
+
 ## Folder structure
 
 ```
