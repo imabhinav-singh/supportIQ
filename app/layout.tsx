@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { Navbar } from "@/components/shared/navbar";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants";
 import { Providers } from "@/app/providers";
 
@@ -26,12 +25,12 @@ export default function RootLayout({
     // Dark mode is the default look for this design system. Swap the
     // "dark" class for "light" (see styles/globals.css) once a theme
     // toggle is wired up.
+    //
+    // Route groups own their own chrome: (marketing) renders the top
+    // Navbar, (dashboard) renders the enterprise sidebar shell.
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        <Providers>
-          <Navbar />
-          <main className="container py-8">{children}</main>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
