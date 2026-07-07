@@ -24,7 +24,6 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { AiSummaryModal } from "@/features/tickets/components/ai-summary-modal";
 import { getTicketColumns } from "@/features/tickets/components/columns";
-import { TicketDetailsSheet } from "@/features/tickets/components/ticket-details-sheet";
 import { TicketPagination } from "@/features/tickets/components/ticket-pagination";
 import { TicketToolbar } from "@/features/tickets/components/ticket-toolbar";
 import { MOCK_TICKETS } from "@/features/tickets/data/mock-tickets";
@@ -56,15 +55,10 @@ export function TicketsDataTable() {
   const [searchInput, setSearchInput] = React.useState("");
   const debouncedSearch = useDebounce(searchInput, 200);
 
-  const [detailsTicket, setDetailsTicket] = React.useState<Ticket | null>(null);
   const [summaryTicket, setSummaryTicket] = React.useState<Ticket | null>(null);
 
   const columns = React.useMemo(
-    () =>
-      getTicketColumns({
-        onViewDetails: setDetailsTicket,
-        onAiSummary: setSummaryTicket,
-      }),
+    () => getTicketColumns({ onAiSummary: setSummaryTicket }),
     [],
   );
 
@@ -147,10 +141,6 @@ export function TicketsDataTable() {
 
       <TicketPagination table={table} />
 
-      <TicketDetailsSheet
-        ticket={detailsTicket}
-        onOpenChange={(open) => !open && setDetailsTicket(null)}
-      />
       <AiSummaryModal
         ticket={summaryTicket}
         onOpenChange={(open) => !open && setSummaryTicket(null)}

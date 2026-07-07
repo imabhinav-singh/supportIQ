@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,12 +76,10 @@ function SortableHeader({
 }
 
 interface ColumnActions {
-  onViewDetails: (ticket: Ticket) => void;
   onAiSummary: (ticket: Ticket) => void;
 }
 
 export function getTicketColumns({
-  onViewDetails,
   onAiSummary,
 }: ColumnActions): ColumnDef<Ticket>[] {
   return [
@@ -234,12 +233,8 @@ export function getTicketColumns({
             <Sparkles className="size-3.5 text-accent" />
             <span className="hidden xl:inline">AI Summary</span>
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onViewDetails(row.original)}
-          >
-            View details
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/tickets/${row.original.id}`}>View details</Link>
           </Button>
         </div>
       ),
