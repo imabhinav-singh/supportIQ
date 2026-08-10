@@ -26,6 +26,16 @@ export function formatDate(isoDate: string): string {
   }).format(new Date(isoDate));
 }
 
+/** Formats an ISO date string as a short date + time, e.g. "Jul 9, 2:34 PM". */
+export function formatDateTime(isoDate: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(isoDate));
+}
+
 /** Formats a decimal fraction as a percentage, e.g. `0.256` -> `"25.6%"`. */
 export function formatPercent(fraction: number, fractionDigits = 1): string {
   return `${(fraction * 100).toFixed(fractionDigits)}%`;

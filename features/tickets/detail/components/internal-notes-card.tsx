@@ -24,17 +24,9 @@ import {
   internalNoteFormSchema,
   type InternalNoteFormValues,
 } from "@/features/tickets/detail/schemas";
+import { formatDateTime } from "@/utils/formatters";
 
-function formatTime(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
-}
-
-export function InternalNotesPanel() {
+export function InternalNotesCard() {
   const { ticket, addInternalNote } = useTicketDetail();
 
   const form = useForm<InternalNoteFormValues>({
@@ -71,7 +63,7 @@ export function InternalNotesPanel() {
                 className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm"
               >
                 <p className="mb-1 text-xs font-medium text-muted-foreground">
-                  {note.author} · {formatTime(note.createdAt)}
+                  {note.author} · {formatDateTime(note.createdAt)}
                 </p>
                 <p>{note.body}</p>
               </div>

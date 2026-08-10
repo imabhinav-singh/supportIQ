@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { MOCK_CUSTOMERS, MOCK_TICKETS } from "@/lib/mock-data";
+import { formatDate } from "@/utils/formatters";
 
 function healthVariant(score: number): "success" | "secondary" | "warning" {
   if (score >= 70) return "success";
@@ -20,14 +21,6 @@ function healthLabel(score: number): string {
   if (score >= 70) return "Healthy";
   if (score >= 45) return "Watch";
   return "At risk";
-}
-
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(iso));
 }
 
 export default function CustomersPage() {

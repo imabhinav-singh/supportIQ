@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/card";
 import { MarkdownContent } from "@/components/shared/markdown-content";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/utils/formatters";
 import type {
   InsightCard as InsightCardData,
   InsightIconName,
@@ -44,15 +45,6 @@ function confidenceVariant(
   if (confidence >= 85) return "success";
   if (confidence >= 65) return "default";
   return "warning";
-}
-
-function formatGeneratedAt(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
 }
 
 const COLLAPSED_HEIGHT = 216;
@@ -120,7 +112,7 @@ function InsightCardImpl({
 
           <div className="mt-3 flex items-center justify-between border-t pt-3">
             <p className="text-xs text-muted-foreground">
-              Generated {formatGeneratedAt(card.generatedAt)}
+              Generated {formatDateTime(card.generatedAt)}
             </p>
             {overflows && (
               <button

@@ -20,17 +20,9 @@ import {
   replyFormSchema,
   type ReplyFormValues,
 } from "@/features/tickets/detail/schemas";
+import { formatDateTime } from "@/utils/formatters";
 
-function formatTime(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
-}
-
-export function ConversationPanel() {
+export function ConversationCard() {
   const { ticket, addMessage, draftReply, setDraftReply } = useTicketDetail();
 
   const form = useForm<ReplyFormValues>({
@@ -71,7 +63,7 @@ export function ConversationPanel() {
               )}
             >
               <p className="mb-1 text-xs font-medium text-muted-foreground">
-                {message.author} · {formatTime(message.createdAt)}
+                {message.author} · {formatDateTime(message.createdAt)}
               </p>
               <p>{message.body}</p>
             </div>

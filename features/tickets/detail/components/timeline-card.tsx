@@ -13,6 +13,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTicketDetail } from "@/features/tickets/detail/context";
 import type { TimelineEventType } from "@/features/tickets/detail/types";
+import { formatDateTime } from "@/utils/formatters";
 
 const TYPE_ICON: Record<TimelineEventType, typeof Zap> = {
   created: Zap,
@@ -25,16 +26,7 @@ const TYPE_ICON: Record<TimelineEventType, typeof Zap> = {
   attachment: Paperclip,
 };
 
-function formatTime(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
-}
-
-export function TimelinePanel() {
+export function TimelineCard() {
   const { ticket } = useTicketDetail();
 
   return (
@@ -61,7 +53,7 @@ export function TimelinePanel() {
                     {event.label}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {event.actor} · {formatTime(event.timestamp)}
+                    {event.actor} · {formatDateTime(event.timestamp)}
                   </p>
                 </div>
               </li>

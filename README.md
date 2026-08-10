@@ -1,366 +1,10 @@
 # SaaS App
 
-A production-ready Next.js 15 (App Router + TypeScript) starter, structured
-the way a SaaS startup would organize a real product codebase.
-
-## Stack
-
-- **Next.js 15** (App Router, Route Handlers, Server & Client Components)
-- **TypeScript** (strict mode)
-- **Tailwind CSS** + **shadcn/ui** (Radix primitives, CVA variants)
-- **TanStack React Query** for server-state management
-- **Zod** for schema validation (shared between forms and API routes)
-- **React Hook Form** (+ `@hookform/resolvers`) for forms
-- **Recharts** for data visualization
-- **Framer Motion** for animation
-- **ESLint 9** (flat config) + **Prettier** (with Tailwind class sorting)
-
-## Design system
-
-Dark mode is the default theme (`<html class="dark">` in `app/layout.tsx`).
-A `.light` token block already exists in `styles/globals.css` for when a
-theme toggle is added later.
-
-- **Primary** — blue (`#3B82F6` / `hsl(217 91% 60%)`)
-- **Accent** — purple (`hsl(262 83% 66%)`)
-- **Radius** — `--radius: 0.75rem`, generous rounding across buttons, cards,
-  inputs, dialogs, and dropdowns
-- **Shadows** — soft, layered `shadow-soft` / `shadow-soft-lg` utilities
-  (see `styles/globals.css`) instead of harsh drop shadows
-- **Gradients** — a single restrained `bg-brand-gradient` utility, reserved
-  for hero/callout surfaces only
-- **Typography** — Inter Variable (self-hosted via `@fontsource-variable/inter`,
-  no external font CDN at build or runtime), tight tracking on headings —
-  aiming for the same restrained, high-contrast feel as Linear, Vercel, and
-  Stripe's product UI
-
-Visit `/design-system` after `npm run dev` for a live gallery of every
-component below.
-
-### Component library (`components/ui`)
-
-| Component      | Notes                                                             |
-| --------------- | ------------------------------------------------------------------ |
-| `button.tsx`    | `default`, `accent`, `secondary`, `outline`, `ghost`, `link`, `destructive` variants |
-| `card.tsx`      | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` |
-| `table.tsx`     | `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell` |
-| `input.tsx`     | Styled native input                                                |
-| `label.tsx`     | Radix Label primitive                                              |
-| `badge.tsx`     | `default`, `accent`, `secondary`, `success`, `warning`, `destructive`, `outline` |
-| `alert.tsx`     | `Alert`, `AlertTitle`, `AlertDescription` — `info`/`success`/`warning`/`destructive` variants |
-| `dropdown-menu.tsx` | Full Radix DropdownMenu wrapper (items, checkboxes, radio groups, submenus) |
-| `dialog.tsx`    | Headless Radix Dialog primitives — use for custom overlay layouts  |
-| `modal.tsx`     | Opinionated `Modal` composed on top of `Dialog` for confirm/action flows |
-| `sidebar.tsx`   | `SidebarProvider`, `Sidebar`, `SidebarHeader/Content/Footer`, `SidebarNavItem`, collapsible |
-| `form.tsx`      | shadcn Form bindings for React Hook Form                           |
-| `skeleton.tsx`  | Loading placeholder                                                |
-
-`Dialog` vs `Modal`: `Dialog` is the headless primitive (compose it however
-you need); `Modal` is a ready-made wrapper for the common "confirm this
-action" or "show a form in an overlay" case.
-
-### Enterprise sidebar
-
-`components/shared/app-sidebar.tsx` (desktop) and
-`components/shared/mobile-sidebar.tsx` (mobile drawer) compose the
-`Sidebar` primitives into the app's real navigation, covering Dashboard,
-Tickets, Customers, Agents, Analytics, AI Insights, Knowledge Base, and
-Settings (config lives in `lib/nav-config.ts`).
-
-- **Responsive** — the full sidebar shows at the `lg` breakpoint and up;
-  below that, `app/(dashboard)/layout.tsx` renders a compact top bar with
-  a hamburger button that opens `MobileSidebar`, a slide-over built on the
-  new `Sheet` component (`components/ui/sheet.tsx`)
-- **Collapsible** — `SidebarToggle` collapses the desktop sidebar to an
-  icon rail; state lives in `SidebarProvider` / `useSidebar()`
-- **Animated** — Framer Motion drives the width transition, label
-  fade/collapse, and a spring-animated active-route indicator; the mobile
-  drawer slides in/out via `tailwindcss-animate`
-- **Current page highlight** — `SidebarNavItem` compares against
-  `usePathname()` and sets `aria-current="page"` on the active link
-- **Keyboard accessible** — `⌘/Ctrl B` toggles the sidebar from anywhere;
-  all nav items are real `<Link>`s with visible focus rings; the mobile
-  drawer is a Radix Dialog under the hood, so it traps focus and closes
-  on `Escape` for free
-
-### Ticket management (`/tickets`)
-
-`features/tickets/` is a full enterprise data-table example built on
-**TanStack Table** (`@tanstack/react-table`):
-
-- **Search** — debounced global filter across ID, subject, and customer
-- **Filters** — multi-select Status / Priority / Agent dropdowns (Radix
-  `DropdownMenuCheckboxItem`), each showing an active-filter count badge,
-  plus a "Clear filters" reset
-- **Sorting** — click any column header; Priority sorts by severity rank
-  rather than alphabetically
-- **Bulk selection** — header + per-row checkboxes; selecting any row swaps
-  the toolbar for a bulk-action bar (Assign / Mark resolved / Delete)
-- **Pagination** — page size selector (10/25/50) and first/prev/next/last
-  controls, TanStack's built-in pagination row model
-- **Sticky header** — the table body scrolls in a bounded region while the
-  header stays pinned (`Table`'s new `containerClassName` prop)
-- **Responsive** — lower-priority columns (Agent, Created, Sentiment) hide
-  on narrow viewports; the table scrolls horizontally below that
-- **Per-row actions** — **AI Summary** opens a `Modal` with a generated
-  summary and sentiment read; **View details** opens a `Sheet` with the
-  full ticket, a conversation preview, and metadata
-
-Mock data (46 tickets) is generated with a seeded PRNG in
-`features/tickets/data/mock-tickets.ts` — deterministic on both server and
-client, unlike `Math.random()`, which would cause a hydration mismatch.
-
-### Ticket detail page (`/tickets/[id]`)
-
-Clicking "View details" on any row navigates to a full ticket workspace
-(statically pre-rendered for all 46 mock tickets via
-`generateStaticParams`). All state is centralized in one React context
-(`features/tickets/detail/context.tsx`) so editing a field in one panel —
-e.g. using the AI suggested reply — can update another (the reply
-composer) without prop-drilling.
-
-Every editable section is a **React Hook Form + Zod** form
-(`features/tickets/detail/schemas.ts`):
-
-- **Customer information** — inline edit/save form (name, email, phone, company)
-- **Properties** — Status / Priority / Assigned agent, auto-saves on change
-- **Tags** — add via a validated form (dedupes, char limit), remove via the `×` on each badge
-- **Conversation history** — full message thread + a reply composer form
-- **Internal notes** — team-only notes, visually distinct from the customer-facing thread
-- **Attachments** — a real file picker wired into RHF (validates a file was chosen; size/name pulled from the actual `File` object)
-- **Timeline** — a read-only audit log that automatically grows as you edit the ticket (reply, note, tag, property change, attachment)
-- **AI Summary**, **AI Suggested Reply**, **AI Sentiment Analysis** — generated by `features/tickets/lib/ai-summary.ts`; "Use this reply" pushes the suggested text into the conversation form for editing before sending
-
-### Analytics page (`/analytics`)
-
-`features/analytics/` covers CSAT, NPS, Resolution Time, First Response
-Time, and Average Messages as `KpiCard`s (the same shared component used
-on the support dashboard), plus four Recharts visualizations:
-
-- **Area chart** — CSAT trend over the last 14 days
-- **Line chart** — first response time vs. resolution time (dual Y axes)
-- **Bar chart** — sentiment distribution (positive/neutral/negative)
-- **Heat map** — ticket volume by day-of-week × time-of-day, built on
-  Recharts' `ScatterChart` with a custom cell `shape` (there's no native
-  Recharts heatmap type, so a categorical scatter plot with colored
-  rectangles is the standard technique). It scrolls horizontally on
-  narrow viewports rather than squishing illegibly — the same tradeoff
-  real calendar-style heatmaps (e.g. GitHub's contribution graph) make.
-
-All charts sit in `ResponsiveContainer`s and reflow with the grid at the
-`sm`/`lg` breakpoints.
-
-### AI Insights page (`/ai-insights`)
-
-Six ChatGPT-report-style cards (`features/ai-insights/`), each with a
-confidence score badge and a markdown-rendered report body:
-
-- Weekly Summary, Customer Pain Points, Top Requested Features, Agent
-  Performance Suggestions, High-Risk Customers, Escalation Prediction
-- **Markdown rendering** via `react-markdown` + `remark-gfm`, with a
-  hand-styled component map (`components/shared/markdown-content.tsx`) so
-  headings, lists, tables, and blockquotes match this app's dark tokens
-  exactly — no Tailwind Typography plugin or `prose-invert` guessing
-- **Confidence score** badge per card (green ≥85%, blue ≥65%, amber below
-  that), plus a "Generated {time}" timestamp
-- **Expandable sections** — cards taller than ~216px collapse behind a
-  fade-to-card-background mask with a "Show full report" toggle,
-  height-animated with Framer Motion
-
-### AI Assistant panel
-
-A floating **Ask AI** button (`features/ai-assistant/`) sits in the bottom
-corner of every dashboard page (`app/(dashboard)/layout.tsx`) and opens a
-ChatGPT-style slide-over:
-
-- **Suggested prompts** — "Show unresolved tickets.", "Which customers are
-  unhappy?", "Summarize today's support." — shown until the first message
-- **Streaming responses** — `features/ai-assistant/lib/mock-stream.ts`
-  reveals the mock answer word-by-word at a randomized cadence, with a
-  brief "thinking" pause (typing dots) before the first token
-- **Markdown + code block support** — reuses `MarkdownContent`, including
-  fenced code blocks with a hover-to-reveal copy button
-- **Mocked, data-backed answers, no backend** —
-  `features/ai-assistant/data/mock-responses.ts` matches on keywords and
-  builds its answer from the same `MOCK_TICKETS` data used elsewhere (e.g.
-  "unresolved tickets" pulls real open/in-progress tickets, sorted by
-  priority), so the numbers stay consistent with the rest of the app
-
-## Authentication
-
-Auth is powered by **Supabase** (`@supabase/ssr` + `@supabase/supabase-js`),
-supporting Google, GitHub, and email/password sign-in. The app ships
-without real credentials — everything below is what you configure on
-your own Supabase project.
-
-### Setup checklist
-
-1. Create a project at [supabase.com](https://supabase.com).
-2. Copy `.env.example` to `.env` and fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL` — Project Settings → API
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — same page (the publishable/anon key)
-3. In **Authentication → URL Configuration**, add your site URL and
-   `.../auth/callback` as a redirect URL (e.g.
-   `http://localhost:3000/auth/callback` for local dev).
-4. In **Authentication → Providers**, enable **Google** and **GitHub** and
-   fill in the OAuth client ID/secret for each (each provider's own
-   console — Google Cloud Console / GitHub OAuth Apps — needs the
-   Supabase callback URL shown on that provider's settings page).
-5. Email/password sign-in is on by default. If you disable "Confirm
-   email" in **Authentication → Providers → Email**, new users are signed
-   in immediately after signup instead of needing to click a confirmation
-   link.
-
-### How it's wired up
-
-- `lib/supabase/client.ts` / `server.ts` — browser and server client
-  factories. Both return `null` if env vars are missing, so the rest of
-  the app can degrade gracefully instead of crashing.
-- `middleware.ts` + `lib/supabase/middleware.ts` — refreshes the session
-  cookie on every request and enforces route protection. **Fails closed**:
-  if Supabase isn't configured, or the session check itself errors,
-  protected routes redirect to `/login` rather than risk exposing them.
-- `app/(dashboard)/layout.tsx` — a second, server-side auth check
-  (defense in depth, per Supabase's own guidance) that also fetches the
-  user for the sidebar.
-- `features/auth/context.tsx` — a client-side `AuthProvider` that tracks
-  the live session (via `onAuthStateChange`) for instant UI updates
-  (e.g. sign out) without a full page reload, and exposes a `loading`
-  flag the Navbar uses to show a skeleton during the initial check.
-- `app/auth/callback/route.ts` — exchanges the one-time code from an
-  OAuth redirect or email confirmation link for a session, then sends the
-  user to `?next=` (defaults to `/dashboard`).
-- **Protected routes**: `/dashboard`, `/tickets`, `/customers`, `/agents`,
-  `/analytics`, `/ai-insights`, `/knowledge-base`, `/settings`, `/billing`.
-- **Redirect authenticated users to the dashboard**: signing in sends you
-  to `/dashboard` (or wherever `?next=` points); visiting `/login` or
-  `/signup` while already signed in redirects you straight to `/dashboard`.
-- **Error handling**: invalid credentials, OAuth failures, and expired
-  confirmation links all surface a readable message (`Alert` on the forms,
-  a dedicated `/auth/auth-code-error` page for bad callback links) instead
-  of a crash.
-
-## Mock data
-
-`lib/mock-data/` is the single source of truth for the app's realistic
-mock dataset, generated deterministically (seeded PRNG — see
-`lib/prng.ts` — so it's identical on server and client, and stable
-across rebuilds):
-
-- **100 customers** (`customers.ts`) — company name, contact, plan
-  (Starter/Pro/Enterprise), seat count, health score, account age
-- **20 agents** (`agents.ts`) — name, role, online/away/offline status
-- **250 tickets** (`tickets.ts`) — linked to a random customer and agent
-  (~12% unassigned), with random priority, status, one of 8 categories,
-  a sentiment score skewed by priority/status, a stored mock AI summary
-  paragraph, and a `createdAt` spread uniformly across the last 90 days
-
-Tickets carry both the relational IDs (`customerId`, `agentId`) and
-denormalized display strings (`customer`, `agent`) — the latter is what
-the existing ticket table/detail UI already expected, so adding the
-richer dataset didn't require touching every consumer. `features/tickets/data/mock-tickets.ts`
-is now a thin adapter re-exporting from `lib/mock-data`, and the
-Customers and Agents pages (`app/(dashboard)/customers`, `.../agents`)
-read from it directly, including real per-customer ticket counts and
-per-agent open-ticket counts computed from the same 250 tickets.
-
-## Performance & accessibility
-
-A dedicated optimization pass covered:
-
-- **Server Components wherever appropriate** — `/ai-insights` was a
-  Client Component only because its data carried Lucide icon
-  *component references*, which can't cross the server→client boundary.
-  Switched to storing an icon **name** (`InsightIconName`) and resolving
-  it to a component inside the (already client) `InsightCard`, so the
-  page itself went back to a Server Component with zero client JS of its
-  own.
-- **Lazy loading / code splitting** — every Recharts chart
-  (`features/support-dashboard`, `features/analytics`,
-  `features/subscriptions`) is now loaded via `next/dynamic({ ssr: false })`
-  at the barrel-export level (`components/lazy.tsx` per feature), so
-  consuming pages needed zero changes. Confirmed in the build output:
-  `/analytics`'s own page bundle dropped to 470 B (charts now load on
-  demand instead of shipping in the initial JS). The AI Assistant panel
-  (`react-markdown` + `remark-gfm`) is lazy-loaded the same way — it's
-  fixed on every dashboard page but its code doesn't download until the
-  panel is actually opened.
-- **Memoization** — `React.memo` on `ChatMessageBubble`: streaming
-  updates only replace the in-progress message's object reference (see
-  `assistant-panel.tsx`), so every earlier bubble in the conversation
-  skips re-rendering on each streamed chunk. Also memoized `InsightCard`.
-- **Suspense / Skeleton loaders** — every route now has a `loading.tsx`
-  matching its real layout (Next wraps each in a Suspense boundary
-  automatically), plus a shared `ChartSkeleton` used as the `loading`
-  fallback for every lazily-loaded chart.
-- **Image optimization** — `next.config.ts` is configured to serve
-  AVIF/WebP. The app currently has no raster images (avatars are
-  rendered as initials, matching Linear/Vercel-style dashboards), so
-  there was nothing to convert to `next/image` — but the config is ready
-  for when one is added.
-- **Accessible components** — `aria-sort` on sortable table headers
-  (verified in the rendered HTML), a skip-to-content link on every
-  layout, `role="img"` + a descriptive `aria-label` on all 8 chart
-  containers (SVG charts aren't otherwise announced to screen readers),
-  a live region (`role="log" aria-live="polite"`) on the AI chat so
-  streamed replies are announced, and `aria-controls`/`aria-expanded` on
-  the AI Insights "Show full report" toggle. All icon-only buttons were
-  audited and already carry `aria-label`s.
-- **Other fixes caught along the way**: React Query Devtools was
-  shipping in production regardless of environment — now code-split and
-  only imported in development.
-
-**On the Lighthouse ≥95 target**: this sandbox has no headless browser
-to run an actual Lighthouse audit, so I can't report a real score. Every
-change above is a standard, verifiable lever for Performance
-(code-splitting, image config), Accessibility (the items above), and
-Best Practices — run `npx lighthouse http://localhost:3000/dashboard
---view` yourself after `npm run build && npm run start` to confirm.
-
-## Folder structure
-
-```
-app/                  Routes, layouts, route handlers (App Router)
-  (dashboard)/         Route group for authenticated/dashboard pages
-  api/                 Route handlers (REST-ish API used by the demo)
-  providers.tsx        App-wide client providers (React Query, etc.)
-components/
-  ui/                  Generic, unopinionated shadcn/ui primitives
-  shared/              App-wide composed components (Navbar, PageHeader)
-features/
-  subscriptions/       Example feature module, self-contained:
-    api/                 Fetch functions calling the API layer
-    components/          Feature-specific UI
-    hooks/               React Query hooks for this feature
-    schemas/             Zod schemas (forms + API validation)
-    types/               Feature-local TypeScript types
-hooks/                 App-wide, feature-agnostic hooks
-lib/                   Cross-cutting singletons/config (query client, cn, constants)
-services/              Infrastructure clients (API client wrapper)
-types/                 App-wide shared types
-utils/                 Pure, stateless helper functions
-styles/                Global CSS and design tokens
-```
-
-### Why feature-based?
-
-Each feature under `features/*` owns its full vertical slice — types, Zod
-schemas, API calls, React Query hooks, and UI — so a feature can be
-understood, tested, or removed without hunting across the codebase. Only
-truly generic, reusable code lives in `components/ui`, `hooks`, `lib`,
-`services`, `types`, and `utils`.
-
-## Absolute imports
-
-All imports use the `@/` alias configured in `tsconfig.json`:
-
-```ts
-import { Button } from "@/components/ui/button";
-import { useSubscriptions } from "@/features/subscriptions";
-import { cn } from "@/lib/utils";
-```
-
-## Getting started
+An enterprise AI-powered customer support platform — dashboard, tickets,
+customers, agents, analytics, AI insights, and an AI assistant — built as
+a production-shaped Next.js 15 reference app. Every screen is fully wired
+end to end (real forms, real state, real navigation); the only thing
+that's mocked is the backend, so the whole thing runs with zero setup.
 
 ```bash
 npm install
@@ -368,45 +12,399 @@ cp .env.example .env
 npm run dev
 ```
 
-Then open http://localhost:3000 and go to **Dashboard** to see the
-subscriptions feature: it fetches from `/api/subscriptions` and
-`/api/revenue` (backed by an in-memory store for demo purposes — swap
-`features/subscriptions/api/subscriptions.store.ts` for a real database
-layer in production).
+Open http://localhost:3000. The marketing pages and `/design-system` work
+immediately; the dashboard (`/dashboard`, `/tickets`, etc.) redirects to
+`/login` until you configure Supabase — see [Authentication](#authentication).
+
+---
+
+## Contents
+
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Decisions made, and why](#decisions-made-and-why)
+- [Feature tour](#feature-tour)
+- [Authentication](#authentication)
+- [Mock data](#mock-data)
+- [Performance & accessibility](#performance--accessibility)
+- [Scripts](#scripts)
+- [Extending the app](#extending-the-app)
+
+---
+
+## Tech stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Framework | **Next.js 15** (App Router) | Server Components by default, file-based layouts/loading states, route handlers, middleware — one framework for the whole stack |
+| Language | **TypeScript**, strict mode | Every data model (tickets, customers, agents) is shared between mock generators, forms, and UI — strict types catch drift immediately |
+| Styling | **Tailwind CSS** + **shadcn/ui** (Radix primitives) | Utility CSS for velocity, Radix for accessible unstyled behavior (focus trap, keyboard nav, ARIA) under our own design tokens |
+| Server state | **TanStack React Query** | Cache, refetch, and mutation state for the one feature with a real API round-trip (subscriptions/billing) |
+| Table state | **TanStack Table** | Headless sorting/filtering/pagination/row-selection for the tickets data grid |
+| Forms | **React Hook Form** + **Zod** | Every editable field in the app — auth, ticket properties, tags, replies, settings — is a validated RHF+Zod form, not an uncontrolled input |
+| Charts | **Recharts** | Area/line/bar/scatter charts across the dashboard and analytics pages; the heat map is a scatter plot with a custom cell shape (Recharts has no native heatmap) |
+| Animation | **Framer Motion** | Page/element entrances, the sidebar's active-route indicator, expandable cards, streaming chat |
+| Auth | **Supabase** (`@supabase/ssr`) | Cookie-based SSR sessions, Google/GitHub OAuth, email/password, all through one client library |
+| Markdown | **react-markdown** + **remark-gfm** | Renders the AI Insights reports and AI Assistant replies with hand-styled components matching our dark theme (no Tailwind Typography plugin) |
+| Fonts | **Inter Variable**, self-hosted (`@fontsource-variable/inter`) | No external font CDN request, no layout shift from a blocking Google Fonts call |
+| Tooling | **ESLint 9** (flat config), **Prettier** (Tailwind class sorting) | Consistent formatting and lint rules enforced in `npm run lint`/`format` |
+
+---
+
+## Architecture
+
+### Folder structure
+
+```
+app/                    Routes (App Router)
+  (marketing)/           Public pages — Navbar chrome (/, /design-system)
+  (auth)/                Login/signup — no chrome, centered card
+  (dashboard)/            The product — sidebar chrome, auth-protected
+  auth/                  OAuth/email callback route handler, error page
+  api/                   Route handlers backing the subscriptions demo
+  providers.tsx          App-wide client providers (React Query, Auth)
+  layout.tsx             Root shell: fonts, global CSS, <Providers>
+
+components/
+  ui/                    Generic shadcn/ui primitives (Button, Card, Table,
+                         Dialog, Sheet, Sidebar, Form, ...) — no business logic
+  shared/                App-wide composed components (Navbar, PageHeader,
+                         KpiCard, MarkdownContent, ChartSkeleton, ...)
+
+features/                One folder per product feature. Each owns its
+                         full vertical slice:
+  <feature>/
+    components/            Feature-specific UI
+    data/                  Mock data generators/fixtures
+    hooks/                 React Query hooks, if the feature fetches
+    lib/                   Feature-local business logic (pure functions)
+    schemas/               Zod schemas for this feature's forms
+    types/                 Feature-local TypeScript types
+    index.ts                Public barrel — the only thing other code imports
+
+lib/                     Cross-cutting, app-wide code (not feature-specific)
+  mock-data/               The single source of truth for customers/agents/tickets
+  supabase/                Browser/server Supabase client factories
+  prng.ts                  Seeded random generator used by every mock dataset
+  nav-config.ts            Sidebar navigation config
+  utils.ts, constants.ts, query-client.ts
+
+hooks/                   App-wide, feature-agnostic hooks (useDebounce, ...)
+services/                Infrastructure clients (the fetch wrapper for /api)
+types/                   App-wide shared types (e.g. KpiMetric)
+utils/                   Pure, stateless helpers (formatters, validators)
+styles/                  Global CSS and design tokens
+```
+
+### Route groups own their own chrome
+
+`app/layout.tsx` is a bare shell (fonts, global CSS, providers) — it
+doesn't render a Navbar or sidebar. Each route group supplies its own:
+
+- **`(marketing)`** renders the top `Navbar` (auth-aware: shows Log
+  in/Sign up or Dashboard/Sign out depending on session state).
+- **`(auth)`** renders nothing but a centered card — no distraction during
+  sign-in.
+- **`(dashboard)`** renders the collapsible sidebar + mobile drawer + the
+  floating AI Assistant trigger, and is where every protected page lives.
+
+This means adding a new public page vs. a new dashboard page is just a
+matter of which folder it goes in — the chrome comes for free.
+
+### Feature-based, not layer-based
+
+Code is organized around **what it does** (`features/tickets`,
+`features/analytics`) rather than **what kind of file it is**
+(`components/`, `hooks/`, `types/` at the top level for everything). A
+feature can be understood, tested, or deleted without hunting across the
+codebase, and only genuinely generic, reusable code lives in the
+top-level `components/ui`, `hooks`, `lib`, `services`, `types`, `utils`
+folders. `features/tickets` is the largest example: it has its own
+`detail/` sub-feature (the full ticket workspace at `/tickets/[id]`) with
+its own components/schemas/context, nested one level deeper for the same
+reason.
+
+### Absolute imports
+
+Everything imports via the `@/` alias (configured in `tsconfig.json`) —
+no `../../../` chains:
+
+```ts
+import { Button } from "@/components/ui/button";
+import { useSubscriptions } from "@/features/subscriptions";
+import { MOCK_TICKETS } from "@/lib/mock-data";
+```
+
+---
+
+## Decisions made, and why
+
+**Mock data lives in `lib/mock-data`, not scattered per-feature.**
+Early on, `features/support-dashboard` had its own small, hand-written
+ticket array with its own parallel `TicketPriority`/`TicketStatus` types
+— separate from the "real" 250-ticket dataset used everywhere else. That
+kind of drift is exactly what a multi-session build tends to accumulate,
+so it was consolidated: one generator (`lib/mock-data/tickets.ts`) is the
+source of truth, and features that need "recent tickets" or "ticket
+counts" derive them from it instead of keeping their own copy.
+
+**All mock data is generated with a seeded PRNG, never `Math.random()`.**
+(`lib/prng.ts`, a mulberry32 implementation.) Next.js renders once on the
+server and once on the client during hydration; `Math.random()` would
+produce different values in each environment and throw a hydration
+mismatch. A seeded generator produces the identical sequence every time,
+in every environment, and stays stable across rebuilds.
+
+**Tickets carry both relational IDs and denormalized display strings.**
+`Ticket.customerId`/`agentId` point at the real `Customer`/`Agent`
+records, but `Ticket.customer`/`agent` also carry the plain display name.
+A fully normalized model would be "more correct," but the ticket
+table/detail UI was built expecting plain strings, and re-deriving a
+lookup on every render for a demo dataset isn't worth the churn. Both are
+populated from the same generation pass, so they can't drift.
+
+**Recharts, not a heavier charting framework.** It's the most common
+React charting library, has no built-in heatmap type — which is why the
+analytics heat map is a `ScatterChart` with a custom cell `shape`, the
+standard workaround — and its `ResponsiveContainer` needs real client
+dimensions, which factored into the next decision:
+
+**Charts are lazy-loaded, not eagerly bundled.** Every chart component is
+wrapped in `next/dynamic({ ssr: false })` at the barrel-export level
+(each chart-heavy feature has a small `components/lazy.tsx`), so pages
+that import "the chart" from the feature's public barrel automatically
+get the code-split version with zero changes at the call site. Confirmed
+in the build output: `/analytics`'s own page bundle is 470 B because the
+four charts it renders load on demand instead of shipping upfront.
+
+**Server Components by default; "use client" only where interactivity
+requires it.** The one place this got violated by accident:
+`/ai-insights` became a Client Component because its data carried Lucide
+icon *component references*, and passing a function across the
+server→client boundary isn't allowed. Fixed by storing an icon **name**
+string in the data and resolving it to a component inside the
+(already-client) card — the page itself went back to being a Server
+Component.
+
+**Auth fails closed.** `middleware.ts` treats any failure — Supabase not
+configured, a network error, an expired session — as "not authenticated"
+and redirects protected routes to `/login`, rather than fail open and
+risk exposing a page. There's also a second, server-side check in
+`app/(dashboard)/layout.tsx` (defense in depth, matching Supabase's own
+guidance) in case a route ever renders without middleware having run.
+
+**One shared badge-variant map and one shared date formatter, not one
+per component.** `PRIORITY_BADGE_VARIANT`/`STATUS_BADGE_VARIANT`
+(`features/tickets/lib/badge-variants.ts`) and `formatDate`/
+`formatDateTime` (`utils/formatters.ts`) were each reimplemented locally
+in three-to-seven different components before being consolidated. Same
+story for sentiment tone → icon/color (`SENTIMENT_TONE_CONFIG` in
+`features/tickets/lib/sentiment.ts`).
+
+**Components are named for what they render, consistently.** The ticket
+detail workspace had four sections called `*-panel.tsx` and four called
+`*-card.tsx` — but all eight render a `Card`. Standardized on `-card`
+since that's what they actually are.
+
+---
+
+## Feature tour
+
+### Design system (`/design-system`)
+
+Dark-by-default theme (blue primary, purple accent, `0.75rem` radius,
+soft layered shadows instead of harsh drop-shadows, one restrained
+gradient utility reserved for hero surfaces). Every primitive in
+`components/ui` is demoed live on this page: buttons, badges, alerts,
+cards, inputs, dropdown menu, table, dialog, modal, and a working
+collapsible sidebar preview.
+
+### Enterprise sidebar
+
+`components/shared/app-sidebar.tsx` (desktop, `lg`+ breakpoint) and
+`mobile-sidebar.tsx` (a `Sheet` slide-over below that) cover Dashboard,
+Tickets, Customers, Agents, Analytics, AI Insights, Knowledge Base, and
+Settings (`lib/nav-config.ts`). Collapsible to an icon rail
+(`⌘/Ctrl B` toggles it from anywhere), current route highlighted via
+`aria-current="page"`, active-route indicator spring-animated with
+Framer Motion, real signed-in user (name/email) and sign-out wired to
+Supabase in the account menu.
+
+### Support dashboard (`/dashboard`)
+
+KPI cards (Total Tickets, Resolved Today, Avg. Response Time, Customer
+Satisfaction), a ticket-volume line chart, category/priority breakdown
+charts, a recent-tickets table, and an AI daily-insights panel — all
+reading from the same 250-ticket mock dataset.
+
+### Ticket management (`/tickets`)
+
+A full data-grid built on **TanStack Table**: debounced global search,
+multi-select Status/Priority/Agent filters, sortable columns (priority
+sorts by severity rank, not alphabetically), bulk selection with a
+contextual action bar, pagination, a sticky header over a bounded scroll
+region, and responsive column hiding on narrow viewports. Per row: an
+**AI Summary** modal and a **View details** link into the full workspace.
+
+### Ticket detail (`/tickets/[id]`)
+
+Statically pre-rendered for all 250 tickets (`generateStaticParams`).
+Every editable section — customer info, status/priority/agent, tags,
+conversation reply, internal notes, attachments (a real file picker) — is
+a **React Hook Form + Zod** form, with state centralized in one React
+context (`features/tickets/detail/context.tsx`) so, for example, clicking
+"Use this reply" on the AI-suggested text can populate the conversation
+composer without prop-drilling. A timeline panel is a read-only audit log
+that grows automatically as you edit anything on the page.
+
+### Analytics (`/analytics`)
+
+CSAT, NPS, Resolution Time, First Response Time, and Average Messages as
+KPI cards, plus an area chart (CSAT trend), a dual-axis line chart
+(response vs. resolution time), a bar chart (sentiment distribution), and
+a heat map (ticket volume by day × hour) built on `ScatterChart` with a
+custom cell shape, since Recharts has no native heatmap type. The heat
+map scrolls horizontally on narrow viewports rather than squeezing
+illegibly — the same tradeoff GitHub's contribution graph makes.
+
+### AI Insights (`/ai-insights`)
+
+Six ChatGPT-report-style cards (Weekly Summary, Customer Pain Points, Top
+Requested Features, Agent Performance Suggestions, High-Risk Customers,
+Escalation Prediction), each with a confidence-score badge, a
+markdown-rendered report body, and an expandable "Show full report"
+toggle for long content.
+
+### AI Assistant
+
+A floating **Ask AI** button on every dashboard page opens a
+ChatGPT-style panel: suggested prompts, word-by-word streamed responses
+with a "thinking" pause and typing indicator, markdown + fenced code
+blocks with a copy button — all backed by keyword-matched mock answers
+that pull real numbers from the same ticket dataset (e.g. "unresolved
+tickets" returns actual open/in-progress tickets sorted by priority), so
+the assistant's answers stay consistent with the rest of the app.
+
+---
+
+## Authentication
+
+Supabase (`@supabase/ssr` + `@supabase/supabase-js`) powers Google,
+GitHub, and email/password sign-in. The app ships without real
+credentials — you provide your own project.
+
+**Setup:**
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Copy `.env.example` to `.env` and fill in `NEXT_PUBLIC_SUPABASE_URL`
+   and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API).
+3. In **Authentication → URL Configuration**, add
+   `http://localhost:3000/auth/callback` (and your production URL) as a
+   redirect URL.
+4. In **Authentication → Providers**, enable Google and GitHub with each
+   provider's OAuth client ID/secret.
+
+**How it's wired up:**
+
+- `lib/supabase/client.ts` / `server.ts` — browser/server client
+  factories; both return `null` if env vars are missing so the rest of
+  the app degrades gracefully instead of crashing.
+- `middleware.ts` + `lib/supabase/middleware.ts` — refreshes the session
+  on every request and enforces route protection for `/dashboard`,
+  `/tickets`, `/customers`, `/agents`, `/analytics`, `/ai-insights`,
+  `/knowledge-base`, `/settings`, `/billing` (fails closed — see
+  [Decisions](#decisions-made-and-why)).
+- `features/auth/context.tsx` — client-side `AuthProvider` tracking the
+  live session via `onAuthStateChange`, so sign-out updates the UI
+  instantly without a full reload; exposes the `loading` flag the Navbar
+  uses to show a skeleton during the initial check.
+- `app/auth/callback/route.ts` — exchanges an OAuth/email-confirmation
+  code for a session, then redirects to `?next=` (default `/dashboard`).
+- Visiting `/login` or `/signup` while already signed in redirects
+  straight to `/dashboard`.
+
+---
+
+## Mock data
+
+`lib/mock-data/` generates the app's entire dataset deterministically
+(seeded PRNG — see [Decisions](#decisions-made-and-why)):
+
+- **100 customers** — company name, contact, plan (Starter/Pro/Enterprise),
+  seats, health score, account age
+- **20 agents** — name, role, online/away/offline status
+- **250 tickets** — linked to a random customer + agent (~12%
+  unassigned), random priority/status/category (8 categories), a
+  sentiment score skewed by priority/status, a stored mock AI summary
+  paragraph, and `createdAt` spread uniformly across the last 90 days
+
+`features/tickets/data/mock-tickets.ts` re-exports from here (a thin
+adapter, kept so the ticket feature's internal imports didn't need to
+change when the dataset was centralized). The Customers and Agents pages
+read from the same source, including real per-customer ticket counts and
+per-agent open-ticket counts.
+
+---
+
+## Performance & accessibility
+
+- **Code splitting** — every chart (Recharts) and the AI Assistant panel
+  (`react-markdown`) are lazy-loaded via `next/dynamic({ ssr: false })`
+  with a matching `Skeleton` fallback, so their JS doesn't ship in a
+  page's initial bundle.
+- **Suspense / loading states** — every route has a `loading.tsx`
+  matching its real layout (Next wraps each in a Suspense boundary
+  automatically).
+- **Memoization** — `React.memo` on the chat message bubble (streaming
+  only replaces the in-progress message's object reference, so earlier
+  bubbles skip re-rendering) and the AI Insights card.
+- **Images** — `next.config.ts` serves AVIF/WebP. The app currently has
+  no raster images (avatars are initials, matching Linear/Vercel-style
+  dashboards); the config is ready for when one is added.
+- **Accessibility** — `aria-sort` on sortable table headers, a
+  skip-to-content link on every layout, `role="img"` + descriptive
+  `aria-label` on every chart (SVG charts aren't otherwise announced to
+  screen readers), a live region on the streaming chat, keyboard
+  shortcut + visible focus rings on the sidebar, and `aria-label`s
+  audited on every icon-only button.
+- **React Query Devtools** are dev-only, code-split out of production
+  entirely rather than merely hidden.
+
+This sandbox has no headless browser to run an actual Lighthouse audit —
+run `npx lighthouse http://localhost:3000/dashboard --view` yourself
+after `npm run build && npm run start` to verify.
+
+---
 
 ## Scripts
 
-| Command                | Description                              |
-| ----------------------- | ---------------------------------------- |
-| `npm run dev`           | Start the dev server                     |
-| `npm run build`         | Production build                         |
-| `npm run start`         | Run the production build                 |
-| `npm run lint`          | Lint with ESLint                         |
-| `npm run lint:fix`      | Lint and auto-fix                        |
-| `npm run format`        | Format with Prettier                     |
-| `npm run format:check`  | Check formatting without writing         |
-| `npm run typecheck`     | Run the TypeScript compiler (no emit)    |
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
+| `npm run lint` / `lint:fix` | Lint with ESLint |
+| `npm run format` / `format:check` | Format with Prettier |
+| `npm run typecheck` | Run the TypeScript compiler (no emit) |
 
-## Adding a new feature
+---
 
-1. Create `features/<name>/` with `api/`, `components/`, `hooks/`,
-   `schemas/`, `types/` as needed (not every feature needs all five).
+## Extending the app
+
+**Add a feature:**
+
+1. Create `features/<name>/` with `components/`, `data/`, `hooks/`,
+   `lib/`, `schemas/`, `types/` as needed (not every feature needs all
+   six).
 2. Define the Zod schema first — it becomes the single source of truth
-   for both form validation and API route validation.
-3. Add API route handlers under `app/api/<name>/route.ts` if the feature
-   needs its own backend endpoint.
-4. Export the feature's public surface from `features/<name>/index.ts`.
-5. Compose the feature's components into a route under `app/`.
+   for form validation (and API validation, if it has a route handler).
+3. Export the feature's public surface from `features/<name>/index.ts`;
+   nothing outside the feature should import from its internal files
+   directly.
+4. Compose the feature's components into a route under `app/`.
 
-## Adding a new shadcn/ui component
-
-This project's `components/ui` primitives were generated in the standard
-shadcn/ui style (see `components.json`). If you have the shadcn CLI
-available, you can add more components the normal way:
-
-```bash
-npx shadcn@latest add <component>
-```
-
-Otherwise, copy a component's source from https://ui.shadcn.com/docs/components
-into `components/ui/`, since they're plain, dependency-light React files.
+**Add a shadcn/ui component:** this project's `components/ui` primitives
+follow the standard shadcn/ui style (see `components.json`). With the
+CLI: `npx shadcn@latest add <component>`. Otherwise, copy a component's
+source from https://ui.shadcn.com/docs/components into `components/ui/`
+— they're plain, dependency-light React files.

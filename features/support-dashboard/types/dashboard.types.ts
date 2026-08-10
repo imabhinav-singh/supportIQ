@@ -1,16 +1,6 @@
-export type TicketPriority = "Urgent" | "High" | "Medium" | "Low";
+import type { TicketPriority } from "@/features/tickets/types/ticket.types";
 
-export type TicketStatus = "Open" | "In progress" | "Waiting" | "Resolved";
-
-export interface RecentTicket {
-  id: string;
-  subject: string;
-  customer: string;
-  priority: TicketPriority;
-  status: TicketStatus;
-  agent: string;
-  updatedAgo: string;
-}
+export type { TicketPriority };
 
 export interface TicketVolumePoint {
   date: string;

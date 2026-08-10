@@ -8,11 +8,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SentimentBadge } from "@/features/tickets/components/sentiment-badge";
+import {
+  PRIORITY_BADGE_VARIANT,
+  STATUS_BADGE_VARIANT,
+} from "@/features/tickets/lib/badge-variants";
 import type {
   Ticket,
   TicketPriority,
   TicketStatus,
 } from "@/features/tickets/types/ticket.types";
+import { formatDate } from "@/utils/formatters";
 
 const PRIORITY_RANK: Record<TicketPriority, number> = {
   Urgent: 3,
@@ -20,35 +25,6 @@ const PRIORITY_RANK: Record<TicketPriority, number> = {
   Medium: 1,
   Low: 0,
 };
-
-const PRIORITY_VARIANT: Record<
-  TicketPriority,
-  "destructive" | "warning" | "default" | "secondary"
-> = {
-  Urgent: "destructive",
-  High: "warning",
-  Medium: "default",
-  Low: "secondary",
-};
-
-const STATUS_VARIANT: Record<
-  TicketStatus,
-  "default" | "accent" | "secondary" | "success" | "outline"
-> = {
-  Open: "default",
-  "In progress": "accent",
-  Waiting: "secondary",
-  Resolved: "success",
-  Closed: "outline",
-};
-
-function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(iso));
-}
 
 function SortableHeader({
   label,
@@ -146,7 +122,9 @@ export function getTicketColumns({
       ),
       cell: ({ getValue }) => {
         const priority = getValue<TicketPriority>();
-        return <Badge variant={PRIORITY_VARIANT[priority]}>{priority}</Badge>;
+        return (
+          <Badge variant={PRIORITY_BADGE_VARIANT[priority]}>{priority}</Badge>
+        );
       },
       sortingFn: (rowA, rowB) =>
         PRIORITY_RANK[rowA.original.priority] -
@@ -165,7 +143,7 @@ export function getTicketColumns({
       ),
       cell: ({ getValue }) => {
         const status = getValue<TicketStatus>();
-        return <Badge variant={STATUS_VARIANT[status]}>{status}</Badge>;
+        return <Badge variant={STATUS_BADGE_VARIANT[status]}>{status}</Badge>;
       },
       filterFn: (row, columnId, filterValue: string[]) =>
         !filterValue?.length || filterValue.includes(row.getValue(columnId)),

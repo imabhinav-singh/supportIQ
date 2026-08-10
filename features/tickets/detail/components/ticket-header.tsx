@@ -5,31 +5,11 @@ import { ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { useTicketDetail } from "@/features/tickets/detail/context";
-import type {
-  TicketPriority,
-  TicketStatus,
-} from "@/features/tickets/types/ticket.types";
-
-const PRIORITY_VARIANT: Record<
-  TicketPriority,
-  "destructive" | "warning" | "default" | "secondary"
-> = {
-  Urgent: "destructive",
-  High: "warning",
-  Medium: "default",
-  Low: "secondary",
-};
-
-const STATUS_VARIANT: Record<
-  TicketStatus,
-  "default" | "accent" | "secondary" | "success" | "outline"
-> = {
-  Open: "default",
-  "In progress": "accent",
-  Waiting: "secondary",
-  Resolved: "success",
-  Closed: "outline",
-};
+import {
+  PRIORITY_BADGE_VARIANT,
+  STATUS_BADGE_VARIANT,
+} from "@/features/tickets/lib/badge-variants";
+import { formatDate } from "@/utils/formatters";
 
 export function TicketHeader() {
   const { ticket } = useTicketDetail();
@@ -46,7 +26,7 @@ export function TicketHeader() {
         >
           Tickets
         </Link>
-        <ChevronRight className="size-3.5" />
+        <ChevronRight className="size-3.5" aria-hidden="true" />
         <span className="text-foreground">{ticket.id}</span>
       </nav>
 
@@ -56,19 +36,16 @@ export function TicketHeader() {
             {ticket.subject}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {ticket.customer} · Opened{" "}
-            {new Intl.DateTimeFormat("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }).format(new Date(ticket.createdAt))}
+            {ticket.customer} · Opened {formatDate(ticket.createdAt)}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={PRIORITY_VARIANT[ticket.priority]}>
+          <Badge variant={PRIORITY_BADGE_VARIANT[ticket.priority]}>
             {ticket.priority}
           </Badge>
-          <Badge variant={STATUS_VARIANT[ticket.status]}>{ticket.status}</Badge>
+          <Badge variant={STATUS_BADGE_VARIANT[ticket.status]}>
+            {ticket.status}
+          </Badge>
         </div>
       </div>
     </div>

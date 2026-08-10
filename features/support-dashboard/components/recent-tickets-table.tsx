@@ -14,33 +14,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { RECENT_TICKETS } from "@/features/support-dashboard/data/mock-data";
-import type {
-  TicketPriority,
-  TicketStatus,
-} from "@/features/support-dashboard/types/dashboard.types";
+import { MOCK_TICKETS } from "@/features/tickets/data/mock-tickets";
+import {
+  PRIORITY_BADGE_VARIANT,
+  STATUS_BADGE_VARIANT,
+} from "@/features/tickets/lib/badge-variants";
+import { formatDateTime } from "@/utils/formatters";
 
-const PRIORITY_VARIANT: Record<
-  TicketPriority,
-  "destructive" | "warning" | "default" | "secondary"
-> = {
-  Urgent: "destructive",
-  High: "warning",
-  Medium: "default",
-  Low: "secondary",
-};
-
-const STATUS_VARIANT: Record<
-  TicketStatus,
-  "default" | "accent" | "secondary" | "success"
-> = {
-  Open: "default",
-  "In progress": "accent",
-  Waiting: "secondary",
-  Resolved: "success",
-};
+const RECENT_TICKET_COUNT = 6;
 
 export function RecentTicketsTable() {
+  const recentTickets = [...MOCK_TICKETS]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    )
+    .slice(0, RECENT_TICKET_COUNT);
+
   return (
     <Card>
       <CardHeader>
@@ -56,11 +46,11 @@ export function RecentTicketsTable() {
               <TableHead>Priority</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Agent</TableHead>
-              <TableHead className="text-right">Updated</TableHead>
+              <TableHead className="text-right">Created</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {RECENT_TICKETS.map((ticket) => (
+            {recentTickets.map((ticket) => (
               <TableRow key={ticket.id}>
                 <TableCell>
                   <p className="max-w-64 truncate font-medium">
@@ -72,12 +62,12 @@ export function RecentTicketsTable() {
                   {ticket.customer}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={PRIORITY_VARIANT[ticket.priority]}>
+                  <Badge variant={PRIORITY_BADGE_VARIANT[ticket.priority]}>
                     {ticket.priority}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={STATUS_VARIANT[ticket.status]}>
+                  <Badge variant={STATUS_BADGE_VARIANT[ticket.status]}>
                     {ticket.status}
                   </Badge>
                 </TableCell>
@@ -85,7 +75,7 @@ export function RecentTicketsTable() {
                   {ticket.agent}
                 </TableCell>
                 <TableCell className="text-right text-xs text-muted-foreground">
-                  {ticket.updatedAgo}
+                  {formatDateTime(ticket.createdAt)}
                 </TableCell>
               </TableRow>
             ))}

@@ -1,14 +1,14 @@
 "use client";
 
 import { AiInsightsCard } from "@/features/tickets/detail/components/ai-insights-card";
-import { AttachmentsPanel } from "@/features/tickets/detail/components/attachments-panel";
-import { ConversationPanel } from "@/features/tickets/detail/components/conversation-panel";
+import { AttachmentsCard } from "@/features/tickets/detail/components/attachments-card";
+import { ConversationCard } from "@/features/tickets/detail/components/conversation-card";
 import { CustomerInfoCard } from "@/features/tickets/detail/components/customer-info-card";
-import { InternalNotesPanel } from "@/features/tickets/detail/components/internal-notes-panel";
+import { InternalNotesCard } from "@/features/tickets/detail/components/internal-notes-card";
 import { TagsCard } from "@/features/tickets/detail/components/tags-card";
 import { TicketHeader } from "@/features/tickets/detail/components/ticket-header";
 import { TicketPropertiesCard } from "@/features/tickets/detail/components/ticket-properties-card";
-import { TimelinePanel } from "@/features/tickets/detail/components/timeline-panel";
+import { TimelineCard } from "@/features/tickets/detail/components/timeline-card";
 
 export function TicketDetailView() {
   return (
@@ -17,10 +17,10 @@ export function TicketDetailView() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <ConversationPanel />
-          <InternalNotesPanel />
-          <AttachmentsPanel />
-          <TimelinePanel />
+          <ConversationCard />
+          <InternalNotesCard />
+          <AttachmentsCard />
+          <TimelineCard />
         </div>
 
         <div className="space-y-6 lg:col-span-1">
