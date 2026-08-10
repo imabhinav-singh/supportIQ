@@ -1,47 +1,33 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { KpiCard } from "@/components/shared/kpi-card";
 import { PageHeader } from "@/components/shared/page-header";
-import { RevenueChart } from "@/features/subscriptions";
+import {
+  ANALYTICS_KPIS,
+  CsatTrendChart,
+  ResponseTimeChart,
+  SentimentDistributionChart,
+  TicketHeatmapChart,
+} from "@/features/analytics";
 
 export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
         title="Analytics"
-        description="Revenue and support performance at a glance."
+        description="Support performance, satisfaction, and ticket activity over time."
       />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Avg. first response
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold tracking-tight">
-            18m
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Customer satisfaction
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold tracking-tight">
-            96%
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Tickets resolved this week
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold tracking-tight">
-            214
-          </CardContent>
-        </Card>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {ANALYTICS_KPIS.map((metric, index) => (
+          <KpiCard key={metric.label} metric={metric} index={index} />
+        ))}
       </div>
-      <RevenueChart />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <CsatTrendChart />
+        <ResponseTimeChart />
+        <SentimentDistributionChart />
+        <TicketHeatmapChart />
+      </div>
     </div>
   );
 }

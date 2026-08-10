@@ -1,4 +1,4 @@
-export { KpiCard } from "@/features/support-dashboard/components/kpi-card";
+export { KpiCard } from "@/components/shared/kpi-card";
 export { TicketVolumeChart } from "@/features/support-dashboard/components/ticket-volume-chart";
 export { TicketCategoryChart } from "@/features/support-dashboard/components/ticket-category-chart";
 export { TicketPriorityChart } from "@/features/support-dashboard/components/ticket-priority-chart";
