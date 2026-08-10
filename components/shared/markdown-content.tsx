@@ -1,3 +1,7 @@
+"use client";
+
+import * as React from "react";
+import { Check, Copy } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -6,6 +10,44 @@ import { cn } from "@/lib/utils";
 interface MarkdownContentProps {
   content: string;
   className?: string;
+}
+
+function CodeBlock({ children }: { children: React.ReactNode }) {
+  const [copied, setCopied] = React.useState(false);
+  const text = React.useMemo(
+    () => String(children).replace(/\n$/, ""),
+    [children],
+  );
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard API unavailable (e.g. insecure context) — fail silently.
+    }
+  }
+
+  return (
+    <div className="group relative my-1">
+      <pre className="overflow-x-auto rounded-lg border bg-secondary/40 p-3 pr-10 text-xs leading-relaxed">
+        {children}
+      </pre>
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label="Copy code"
+        className="shadow-soft absolute right-2 top-2 rounded-md border bg-card p-1.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
+      >
+        {copied ? (
+          <Check className="size-3.5" />
+        ) : (
+          <Copy className="size-3.5" />
+        )}
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -61,11 +103,25 @@ export function MarkdownContent({ content, className }: MarkdownContentProps) {
               {children}
             </blockquote>
           ),
-          code: ({ children }) => (
-            <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
-              {children}
-            </code>
-          ),
+          pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+          code: ({ className, children }) => {
+            // Fenced code blocks get a "language-xxx" class from remark;
+            // inline code doesn't. `pre` above already provides the box
+            // for fenced blocks, so `code` just needs the font here.
+            const isFenced = Boolean(className);
+            if (isFenced) {
+              return (
+                <code className={cn("font-mono text-foreground", className)}>
+                  {children}
+                </code>
+              );
+            }
+            return (
+              <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
+                {children}
+              </code>
+            );
+          },
           hr: () => <hr className="border-border" />,
           a: ({ children, href }) => (
             <a

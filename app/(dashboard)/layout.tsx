@@ -1,6 +1,7 @@
 import { AppSidebar } from "@/components/shared/app-sidebar";
 import { MobileSidebar } from "@/components/shared/mobile-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { AssistantTrigger } from "@/features/ai-assistant";
 import { APP_NAME } from "@/lib/constants";
 
 export default function DashboardLayout({
@@ -24,6 +25,8 @@ export default function DashboardLayout({
           <main className="flex-1 overflow-x-hidden p-6">{children}</main>
         </div>
       </div>
+
+      <AssistantTrigger />
     </SidebarProvider>
   );
 }
