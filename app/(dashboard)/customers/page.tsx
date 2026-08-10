@@ -8,53 +8,81 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { MOCK_CUSTOMERS, MOCK_TICKETS } from "@/lib/mock-data";
 
-const CUSTOMERS = [
-  { name: "Acme Robotics", plan: "Enterprise", seats: 42, health: "Healthy" },
-  { name: "Nova Analytics", plan: "Pro", seats: 12, health: "Healthy" },
-  { name: "Bright Path Studio", plan: "Starter", seats: 3, health: "New" },
-  { name: "Kestrel Logistics", plan: "Pro", seats: 18, health: "At risk" },
-];
+function healthVariant(score: number): "success" | "secondary" | "warning" {
+  if (score >= 70) return "success";
+  if (score >= 45) return "secondary";
+  return "warning";
+}
 
-const HEALTH_VARIANT = {
-  Healthy: "success",
-  New: "secondary",
-  "At risk": "warning",
-} as const;
+function healthLabel(score: number): string {
+  if (score >= 70) return "Healthy";
+  if (score >= 45) return "Watch";
+  return "At risk";
+}
+
+function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(iso));
+}
 
 export default function CustomersPage() {
+  const ticketCountByCustomer = MOCK_TICKETS.reduce<Record<string, number>>(
+    (counts, ticket) => {
+      counts[ticket.customerId] = (counts[ticket.customerId] ?? 0) + 1;
+      return counts;
+    },
+    {},
+  );
+
+  const customers = [...MOCK_CUSTOMERS].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Customers"
-        description="Every account on a paid or trial plan."
+        description={`${customers.length} accounts across every plan.`}
       />
-      <Table>
+      <Table containerClassName="max-h-[70vh] overflow-y-auto">
         <TableHeader>
           <TableRow>
             <TableHead>Company</TableHead>
+            <TableHead>Contact</TableHead>
             <TableHead>Plan</TableHead>
-            <TableHead>Seats</TableHead>
+            <TableHead className="text-right">Seats</TableHead>
+            <TableHead className="text-right">Tickets</TableHead>
+            <TableHead>Customer since</TableHead>
             <TableHead>Health</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {CUSTOMERS.map((customer) => (
-            <TableRow key={customer.name}>
+          {customers.map((customer) => (
+            <TableRow key={customer.id}>
               <TableCell className="font-medium">{customer.name}</TableCell>
+              <TableCell className="text-muted-foreground">
+                {customer.contactName}
+              </TableCell>
               <TableCell className="text-muted-foreground">
                 {customer.plan}
               </TableCell>
-              <TableCell className="tabular-nums">{customer.seats}</TableCell>
+              <TableCell className="text-right tabular-nums">
+                {customer.seats}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {ticketCountByCustomer[customer.id] ?? 0}
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-muted-foreground">
+                {formatDate(customer.createdAt)}
+              </TableCell>
               <TableCell>
-                <Badge
-                  variant={
-                    HEALTH_VARIANT[
-                      customer.health as keyof typeof HEALTH_VARIANT
-                    ]
-                  }
-                >
-                  {customer.health}
+                <Badge variant={healthVariant(customer.healthScore)}>
+                  {healthLabel(customer.healthScore)}
                 </Badge>
               </TableCell>
             </TableRow>

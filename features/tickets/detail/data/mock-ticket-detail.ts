@@ -1,4 +1,5 @@
 import { hashStringToSeed, mulberry32 } from "@/lib/prng";
+import { MOCK_CUSTOMERS } from "@/lib/mock-data";
 import { MOCK_TICKETS } from "@/features/tickets/data/mock-tickets";
 import type {
   Attachment,
@@ -7,17 +8,6 @@ import type {
   TicketDetail,
   TimelineEvent,
 } from "@/features/tickets/detail/types";
-
-const CONTACT_NAMES = [
-  "Jamie Chen",
-  "Alex Rivera",
-  "Morgan Blake",
-  "Taylor Brooks",
-  "Jordan Kim",
-  "Casey Nguyen",
-  "Riley Anders",
-  "Sam Patel",
-];
 
 const TAG_POOL = [
   "billing",
@@ -44,13 +34,6 @@ function minutesAfter(iso: string, minutes: number): string {
   return new Date(new Date(iso).getTime() + minutes * 60_000).toISOString();
 }
 
-function fakePhone(rnd: () => number): string {
-  const area = 200 + Math.floor(rnd() * 700);
-  const mid = 100 + Math.floor(rnd() * 900);
-  const last = 1000 + Math.floor(rnd() * 9000);
-  return `+1 (${area}) ${mid}-${last}`;
-}
-
 let timelineCounter = 0;
 function nextTimelineId() {
   timelineCounter += 1;
@@ -69,11 +52,15 @@ export function getTicketDetail(id: string): TicketDetail | undefined {
 
   const rnd = mulberry32(hashStringToSeed(id));
 
-  const contactName = CONTACT_NAMES[Math.floor(rnd() * CONTACT_NAMES.length)]!;
+  // Pull the real linked customer record (same one used on the Customers
+  // page) instead of a separate random contact, so details stay consistent
+  // across the app.
+  const customerRecord = MOCK_CUSTOMERS.find((c) => c.id === ticket.customerId);
+  const contactName = customerRecord?.contactName ?? "Customer";
   const customerInfo = {
     name: contactName,
-    email: ticket.customerEmail,
-    phone: fakePhone(rnd),
+    email: customerRecord?.email ?? ticket.customerEmail,
+    phone: customerRecord?.phone ?? "",
     company: ticket.customer,
   };
 

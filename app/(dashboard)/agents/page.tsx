@@ -1,33 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
-
-const AGENTS = [
-  {
-    name: "Priya Nair",
-    role: "Senior Support Engineer",
-    openTickets: 6,
-    status: "Online",
-  },
-  {
-    name: "Marcus Webb",
-    role: "Support Engineer",
-    openTickets: 9,
-    status: "Online",
-  },
-  {
-    name: "Elena Torres",
-    role: "Support Engineer",
-    openTickets: 3,
-    status: "Away",
-  },
-  {
-    name: "Sam Okafor",
-    role: "Support Lead",
-    openTickets: 4,
-    status: "Offline",
-  },
-];
+import { MOCK_AGENTS, MOCK_TICKETS } from "@/lib/mock-data";
 
 const STATUS_DOT = {
   Online: "bg-success",
@@ -35,16 +9,32 @@ const STATUS_DOT = {
   Offline: "bg-muted-foreground/40",
 } as const;
 
+const OPEN_STATUSES = new Set(["Open", "In progress", "Waiting"]);
+
 export default function AgentsPage() {
+  const openTicketsByAgent = MOCK_TICKETS.reduce<Record<string, number>>(
+    (counts, ticket) => {
+      if (ticket.agentId && OPEN_STATUSES.has(ticket.status)) {
+        counts[ticket.agentId] = (counts[ticket.agentId] ?? 0) + 1;
+      }
+      return counts;
+    },
+    {},
+  );
+
+  const agents = [...MOCK_AGENTS].sort(
+    (a, b) => (openTicketsByAgent[b.id] ?? 0) - (openTicketsByAgent[a.id] ?? 0),
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Agents"
-        description="Support team workload and availability."
+        description={`${agents.length} team members and their current workload.`}
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {AGENTS.map((agent) => (
-          <Card key={agent.name}>
+        {agents.map((agent) => (
+          <Card key={agent.id}>
             <CardContent className="flex items-center gap-4 p-5">
               <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-medium">
                 {agent.name
@@ -52,7 +42,7 @@ export default function AgentsPage() {
                   .map((part) => part[0])
                   .join("")}
                 <span
-                  className={`absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-card ${STATUS_DOT[agent.status as keyof typeof STATUS_DOT]}`}
+                  className={`absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-card ${STATUS_DOT[agent.status]}`}
                 />
               </span>
               <div className="min-w-0 flex-1">
@@ -61,7 +51,9 @@ export default function AgentsPage() {
                   {agent.role}
                 </p>
               </div>
-              <Badge variant="secondary">{agent.openTickets} open</Badge>
+              <Badge variant="secondary">
+                {openTicketsByAgent[agent.id] ?? 0} open
+              </Badge>
             </CardContent>
           </Card>
         ))}
