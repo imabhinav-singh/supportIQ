@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 
@@ -9,7 +10,11 @@ import type { ChatMessage } from "@/features/ai-assistant/types/assistant.types"
 
 function TypingDots() {
   return (
-    <div className="flex items-center gap-1 py-1">
+    <div
+      className="flex items-center gap-1 py-1"
+      role="status"
+      aria-label="Assistant is typing"
+    >
       {[0, 1, 2].map((dot) => (
         <motion.span
           key={dot}
@@ -27,7 +32,7 @@ function TypingDots() {
   );
 }
 
-export function ChatMessageBubble({ message }: { message: ChatMessage }) {
+function ChatMessageBubbleImpl({ message }: { message: ChatMessage }) {
   const isAssistant = message.role === "assistant";
   const isEmpty =
     isAssistant && message.streaming && message.content.length === 0;
@@ -44,7 +49,7 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
     >
       {isAssistant && (
         <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-          <Sparkles className="size-3.5" />
+          <Sparkles className="size-3.5" aria-hidden="true" />
         </span>
       )}
       <div
@@ -68,3 +73,8 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
     </motion.div>
   );
 }
+
+// Memoized: streaming appends replace only the in-progress message's
+// object reference (see `assistant-panel.tsx`), so every earlier bubble
+// keeps the same props on each tick and can skip re-rendering entirely.
+export const ChatMessageBubble = React.memo(ChatMessageBubbleImpl);

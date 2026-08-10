@@ -29,7 +29,11 @@ export function TicketPriorityChart() {
         <CardDescription>Currently open across all queues</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Donut chart showing the share of open tickets by priority level"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie

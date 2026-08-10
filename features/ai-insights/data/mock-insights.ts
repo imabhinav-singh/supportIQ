@@ -1,12 +1,3 @@
-import {
-  AlertTriangle,
-  CalendarDays,
-  Lightbulb,
-  ShieldAlert,
-  TrendingUp,
-  Users,
-} from "lucide-react";
-
 import type { InsightCard } from "@/features/ai-insights/types/insight.types";
 
 export const INSIGHT_CARDS: InsightCard[] = [
@@ -14,7 +5,7 @@ export const INSIGHT_CARDS: InsightCard[] = [
     id: "weekly-summary",
     title: "Weekly Summary",
     description: "A high-level recap of support activity for the past 7 days.",
-    icon: CalendarDays,
+    icon: "calendar-days",
     confidence: 92,
     generatedAt: "2026-07-08T07:00:00.000Z",
     content: `Support handled **1,284 tickets** this week, up 4.2% from last week, while the team held **average CSAT at 94.6%** despite the higher volume.
@@ -33,7 +24,7 @@ Monitor the billing spike through early next week — if it doesn't taper off, c
     id: "pain-points",
     title: "Customer Pain Points",
     description: "Recurring themes surfaced from ticket content this month.",
-    icon: AlertTriangle,
+    icon: "alert-triangle",
     confidence: 87,
     generatedAt: "2026-07-08T07:00:00.000Z",
     content: `Analyzing 1,842 tickets from the last 30 days, three pain points account for **over half of all negative-sentiment conversations**.
@@ -55,7 +46,7 @@ The SSO issue is the highest-leverage fix: it's concentrated in a small number o
     title: "Top Requested Features",
     description:
       "Feature requests mentioned across tickets, ranked by frequency.",
-    icon: Lightbulb,
+    icon: "lightbulb",
     confidence: 81,
     generatedAt: "2026-07-08T07:00:00.000Z",
     content: `Customers mentioned a specific feature request in **312 tickets** this quarter. Here's what came up most.
@@ -81,7 +72,7 @@ Bulk tagging and export scheduling both look like strong candidates for next qua
     id: "agent-performance",
     title: "Agent Performance Suggestions",
     description: "Coaching opportunities based on resolution patterns.",
-    icon: TrendingUp,
+    icon: "trending-up",
     confidence: 76,
     generatedAt: "2026-07-08T07:00:00.000Z",
     content: `Looking at resolution time, reopen rate, and CSAT across the team, most agents are performing well — a few patterns stand out for coaching.
@@ -104,7 +95,7 @@ Bulk tagging and export scheduling both look like strong candidates for next qua
     title: "High-Risk Customers",
     description:
       "Accounts showing early signals of dissatisfaction or churn risk.",
-    icon: ShieldAlert,
+    icon: "shield-alert",
     confidence: 71,
     generatedAt: "2026-07-08T07:00:00.000Z",
     content: `Three accounts show multiple churn-risk signals at once — worth a proactive check-in this week.
@@ -128,7 +119,7 @@ Route Kestrel Logistics to a senior CSM this week given the renewal risk and SLA
     title: "Escalation Prediction",
     description:
       "Open tickets flagged as likely to escalate in the next 48 hours.",
-    icon: Users,
+    icon: "users",
     confidence: 68,
     generatedAt: "2026-07-08T07:00:00.000Z",
     content: `Based on reply cadence, sentiment trajectory, and account tier, **4 open tickets** are flagged as likely to escalate if not addressed soon.

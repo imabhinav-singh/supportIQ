@@ -31,7 +31,11 @@ export function RevenueChart() {
             Couldn&apos;t load revenue data.
           </p>
         ) : (
-          <div className="h-64 w-full">
+          <div
+            className="h-64 w-full"
+            role="img"
+            aria-label="Area chart showing monthly recurring revenue trending upward over the last 6 months"
+          >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenue} margin={{ left: 8, right: 8, top: 8 }}>
                 <defs>

@@ -90,7 +90,12 @@ export function TicketHeatmapChart() {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <div className="h-80" style={{ minWidth: chartWidth }}>
+          <div
+            className="h-80"
+            style={{ minWidth: chartWidth }}
+            role="img"
+            aria-label="Heat map showing ticket volume by day of week and time of day, with higher volume during weekday business hours"
+          >
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ left: 8, right: 16, top: 8, bottom: 8 }}>
                 <XAxis

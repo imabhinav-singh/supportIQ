@@ -29,7 +29,11 @@ export function CsatTrendChart() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Area chart showing daily CSAT score over the last 14 days"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={CSAT_TREND} margin={{ left: 4, right: 8, top: 8 }}>
               <defs>

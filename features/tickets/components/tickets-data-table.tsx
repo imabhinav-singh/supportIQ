@@ -99,16 +99,27 @@ export function TicketsDataTable() {
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                </TableHead>
-              ))}
+              {headerGroup.headers.map((header) => {
+                const sortState = header.column.getIsSorted();
+                const ariaSort = header.column.getCanSort()
+                  ? sortState === "asc"
+                    ? "ascending"
+                    : sortState === "desc"
+                      ? "descending"
+                      : "none"
+                  : undefined;
+
+                return (
+                  <TableHead key={header.id} aria-sort={ariaSort}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                  </TableHead>
+                );
+              })}
             </TableRow>
           ))}
         </TableHeader>

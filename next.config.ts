@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts", "framer-motion"],
   },
+  images: {
+    // Serve the smallest format each browser supports.
+    formats: ["image/avif", "image/webp"],
+  },
 };
 
 export default nextConfig;

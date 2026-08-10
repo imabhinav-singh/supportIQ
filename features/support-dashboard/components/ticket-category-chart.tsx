@@ -27,7 +27,11 @@ export function TicketCategoryChart() {
         <CardDescription>Last 30 days</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Bar chart showing ticket count by category over the last 30 days"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={TICKET_CATEGORIES}

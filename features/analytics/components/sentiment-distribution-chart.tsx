@@ -37,7 +37,11 @@ export function SentimentDistributionChart() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Bar chart showing ticket counts by sentiment: positive, neutral, and negative"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={SENTIMENT_DISTRIBUTION}

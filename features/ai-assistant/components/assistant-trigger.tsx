@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
   SheetContent,
@@ -11,7 +13,26 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { AssistantPanel } from "@/features/ai-assistant/components/assistant-panel";
+
+// Pulls in react-markdown + remark-gfm, which every other dashboard page
+// pays for unless this is code-split. Since the panel only renders once
+// the sheet is opened, the import is only fetched on first open.
+const AssistantPanel = dynamic(
+  () =>
+    import("@/features/ai-assistant/components/assistant-panel").then(
+      (mod) => mod.AssistantPanel,
+    ),
+  {
+    loading: () => (
+      <div className="space-y-3 p-1">
+        <Skeleton className="h-16 w-4/5" />
+        <Skeleton className="ml-auto h-10 w-3/5" />
+        <Skeleton className="h-20 w-4/5" />
+      </div>
+    ),
+    ssr: false,
+  },
+);
 
 export function AssistantTrigger() {
   const [open, setOpen] = React.useState(false);
@@ -43,7 +64,7 @@ export function AssistantTrigger() {
             </SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 py-2">
-            <AssistantPanel />
+            {open && <AssistantPanel />}
           </div>
         </SheetContent>
       </Sheet>

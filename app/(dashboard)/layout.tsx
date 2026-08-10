@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AppSidebar } from "@/components/shared/app-sidebar";
 import { MobileSidebar } from "@/components/shared/mobile-sidebar";
+import { SkipToContent } from "@/components/shared/skip-to-content";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AssistantTrigger } from "@/features/ai-assistant";
 import { APP_NAME } from "@/lib/constants";
@@ -25,6 +26,7 @@ export default async function DashboardLayout({
 
   return (
     <SidebarProvider>
+      <SkipToContent />
       <div className="flex min-h-screen">
         <AppSidebar user={user} />
 
@@ -36,7 +38,9 @@ export default async function DashboardLayout({
             <span className="text-sm font-medium">{APP_NAME}</span>
           </header>
 
-          <main className="flex-1 overflow-x-hidden p-6">{children}</main>
+          <main id="main-content" className="flex-1 overflow-x-hidden p-6">
+            {children}
+          </main>
         </div>
       </div>
 

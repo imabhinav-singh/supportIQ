@@ -2,7 +2,17 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarDays,
+  ChevronDown,
+  Lightbulb,
+  ShieldAlert,
+  Sparkles,
+  TrendingUp,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,7 +24,19 @@ import {
 } from "@/components/ui/card";
 import { MarkdownContent } from "@/components/shared/markdown-content";
 import { cn } from "@/lib/utils";
-import type { InsightCard as InsightCardData } from "@/features/ai-insights/types/insight.types";
+import type {
+  InsightCard as InsightCardData,
+  InsightIconName,
+} from "@/features/ai-insights/types/insight.types";
+
+const ICON_MAP: Record<InsightIconName, LucideIcon> = {
+  "calendar-days": CalendarDays,
+  "alert-triangle": AlertTriangle,
+  lightbulb: Lightbulb,
+  "trending-up": TrendingUp,
+  "shield-alert": ShieldAlert,
+  users: Users,
+};
 
 function confidenceVariant(
   confidence: number,
@@ -35,7 +57,7 @@ function formatGeneratedAt(iso: string): string {
 
 const COLLAPSED_HEIGHT = 216;
 
-export function InsightCard({
+function InsightCardImpl({
   card,
   index = 0,
 }: {
@@ -45,7 +67,8 @@ export function InsightCard({
   const [expanded, setExpanded] = React.useState(false);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = React.useState(false);
-  const Icon = card.icon;
+  const Icon = ICON_MAP[card.icon];
+  const contentId = `insight-content-${card.id}`;
 
   React.useEffect(() => {
     if (contentRef.current) {
@@ -64,7 +87,7 @@ export function InsightCard({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                <Icon className="size-4" />
+                <Icon className="size-4" aria-hidden="true" />
               </span>
               <CardTitle className="text-base">{card.title}</CardTitle>
             </div>
@@ -72,7 +95,7 @@ export function InsightCard({
               variant={confidenceVariant(card.confidence)}
               className="shrink-0 gap-1"
             >
-              <Sparkles className="size-3" />
+              <Sparkles className="size-3" aria-hidden="true" />
               {card.confidence}% confidence
             </Badge>
           </div>
@@ -81,6 +104,7 @@ export function InsightCard({
 
         <CardContent className="flex flex-1 flex-col">
           <motion.div
+            id={contentId}
             ref={contentRef}
             animate={{
               height: expanded || !overflows ? "auto" : COLLAPSED_HEIGHT,
@@ -104,11 +128,13 @@ export function InsightCard({
                 onClick={() => setExpanded((prev) => !prev)}
                 className="flex items-center gap-1 text-xs font-medium text-primary outline-none transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-ring"
                 aria-expanded={expanded}
+                aria-controls={contentId}
               >
                 {expanded ? "Show less" : "Show full report"}
                 <motion.span
                   animate={{ rotate: expanded ? 180 : 0 }}
                   transition={{ duration: 0.2 }}
+                  aria-hidden="true"
                 >
                   <ChevronDown className="size-3.5" />
                 </motion.span>
@@ -120,3 +146,7 @@ export function InsightCard({
     </motion.div>
   );
 }
+
+// Memoized: `card` is a stable reference from the static INSIGHT_CARDS
+// array, so once mounted, none of these ever need to re-render each other.
+export const InsightCard = React.memo(InsightCardImpl);

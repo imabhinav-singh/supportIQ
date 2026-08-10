@@ -27,7 +27,11 @@ export function TicketVolumeChart() {
         <CardDescription>Received vs. resolved, last 14 days</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Line chart comparing tickets received versus resolved over the last 14 days"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={TICKET_VOLUME}

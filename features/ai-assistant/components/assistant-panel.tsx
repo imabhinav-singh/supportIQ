@@ -97,7 +97,12 @@ export function AssistantPanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex-1 space-y-4 overflow-y-auto px-1 py-2">
+      <div
+        role="log"
+        aria-live="polite"
+        aria-atomic="false"
+        className="flex-1 space-y-4 overflow-y-auto px-1 py-2"
+      >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 px-4 text-center">
             <span className="flex size-10 items-center justify-center rounded-full bg-accent/15 text-accent">

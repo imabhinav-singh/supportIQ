@@ -29,7 +29,11 @@ export function ResponseTimeChart() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Line chart comparing first response time and resolution time over the last 14 days"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={RESPONSE_TIME_TREND}

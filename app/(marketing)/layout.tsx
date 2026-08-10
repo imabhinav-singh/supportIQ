@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/shared/navbar";
+import { SkipToContent } from "@/components/shared/skip-to-content";
 
 export default function MarketingLayout({
   children,
@@ -7,8 +8,11 @@ export default function MarketingLayout({
 }) {
   return (
     <>
+      <SkipToContent />
       <Navbar />
-      <main className="container py-8">{children}</main>
+      <main id="main-content" className="container py-8">
+        {children}
+      </main>
     </>
   );
 }
