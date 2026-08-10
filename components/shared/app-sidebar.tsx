@@ -1,6 +1,8 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, User } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
+import { ChevronsUpDown, LogOut, User as UserIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import {
   DropdownMenu,
@@ -20,11 +22,35 @@ import {
   SidebarToggle,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useAuth } from "@/features/auth";
 import { APP_NAME } from "@/lib/constants";
 import { NAV_SECTIONS, SETTINGS_NAV_ITEM } from "@/lib/nav-config";
 
-export function AppSidebar() {
+function getDisplayName(user: User | null): string {
+  if (!user) return "Guest";
+  return (
+    (user.user_metadata?.full_name as string | undefined) ||
+    user.email ||
+    "Account"
+  );
+}
+
+export function AppSidebar({ user: initialUser }: { user: User | null }) {
   const { collapsed } = useSidebar();
+  const { user: liveUser, signOut } = useAuth();
+  const router = useRouter();
+
+  // `initialUser` comes from the server (accurate on first paint); once
+  // the client-side auth listener resolves, prefer its live value so sign
+  // out is reflected immediately without a full reload.
+  const user = liveUser ?? initialUser;
+  const displayName = getDisplayName(user);
+
+  async function handleSignOut() {
+    await signOut();
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <Sidebar>
@@ -58,25 +84,27 @@ export function AppSidebar() {
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-sidebar-foreground/80 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-                <User className="size-3.5" />
+                <UserIcon className="size-3.5" />
               </span>
               {!collapsed && (
                 <>
-                  <span className="flex-1 truncate">Jordan Lee</span>
+                  <span className="flex-1 truncate">{displayName}</span>
                   <ChevronsUpDown className="size-3.5 shrink-0 opacity-60" />
                 </>
               )}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top" className="w-56">
-            <DropdownMenuLabel>Jordan Lee</DropdownMenuLabel>
+            <DropdownMenuLabel className="truncate">
+              {displayName}
+            </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
-              <User />
+              <UserIcon />
               Profile
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive">
+            <DropdownMenuItem variant="destructive" onSelect={handleSignOut}>
               <LogOut />
               Log out
             </DropdownMenuItem>

@@ -1,18 +1,32 @@
+import { redirect } from "next/navigation";
+
 import { AppSidebar } from "@/components/shared/app-sidebar";
 import { MobileSidebar } from "@/components/shared/mobile-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AssistantTrigger } from "@/features/ai-assistant";
 import { APP_NAME } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/server";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Defense in depth: `middleware.ts` already redirects unauthenticated
+  // requests away from this route group. This second check guards against
+  // the layout somehow rendering without the middleware having run (e.g.
+  // certain caching/edge configurations) — see Supabase's SSR auth docs.
+  const supabase = await createClient();
+  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+
+  if (supabase && !user) {
+    redirect("/login");
+  }
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">
-        <AppSidebar />
+        <AppSidebar user={user} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Mobile-only top bar: hidden at the `lg` breakpoint, where the
